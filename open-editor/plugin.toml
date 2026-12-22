@@ -1,0 +1,6 @@
+schema = 1
+id = "open-editor"
+name = "Open in editor"
+version = "1.0.0"
+description = "Opens the focused pane's directory in Zed."
+window = "window.luau"

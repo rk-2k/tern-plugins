@@ -1,0 +1,7 @@
+schema = 1
+id = "sidebar-style"
+name = "Sidebar style"
+version = "1.0.0"
+description = "Sidebar layout and Git-status colors for explorer names and icons."
+window = "window.luau"
+styles = ["explorer.css"]

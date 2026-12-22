@@ -1,0 +1,15 @@
+.ft-row.s-mod:not(.ign),
+.ft-row.s-new:not(.ign) {
+    --st: var(--explorer-dirty, var(--warn));
+}
+
+.ft-row.s-mod:not(.ign) .lbl,
+.ft-row.s-mod:not(.ign) .ft-ic,
+.ft-row.s-new:not(.ign) .lbl,
+.ft-row.s-new:not(.ign) .ft-ic,
+.ft-row.s-stg:not(.ign) .lbl,
+.ft-row.s-stg:not(.ign) .ft-ic,
+.ft-row.s-bad:not(.ign) .lbl,
+.ft-row.s-bad:not(.ign) .ft-ic {
+    color: var(--st);
+}

@@ -1,0 +1,6 @@
+schema = 1
+id = "safe-ctrl-w"
+name = "Safe Ctrl+W"
+version = "1.0.0"
+description = "Prevents Ctrl+W from closing the window while preserving terminal input."
+window = "window.luau"

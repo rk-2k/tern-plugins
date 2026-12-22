@@ -1,0 +1,6 @@
+schema = 1
+id = "task-manager"
+name = "Task manager"
+version = "1.0.0"
+description = "Toggles a native floating task manager in the current tab."
+window = "window.luau"

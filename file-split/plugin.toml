@@ -1,0 +1,6 @@
+schema = 1
+id = "file-split"
+name = "File split"
+version = "1.0.0"
+description = "Opens single-clicked files from the Files pane in a split."
+window = "window.luau"

@@ -1,0 +1,14 @@
+schema = 1
+id = "usage-display"
+name = "Usage Display"
+version = "0.1.0"
+description = "Unified ChatGPT Plus/Codex, Google AI Pro/Antigravity, and OpenRouter usage, limits, and credits."
+icon = "chart"
+host = "host.luau"
+window = "window.luau"
+styles = ["widget.css"]
+
+[[blocks]]
+id = "usage"
+title = "Usage"
+icon = "chart"

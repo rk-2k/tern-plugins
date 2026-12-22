@@ -1,0 +1,6 @@
+schema = 1
+id = "tab-cwd"
+name = "Tab working directory"
+version = "1.0.0"
+description = "Titles each tab with its directory name unless the tab was renamed."
+window = "window.luau"

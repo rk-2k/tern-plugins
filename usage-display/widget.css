@@ -1,0 +1,82 @@
+#widgetbar .wg[data-plugin='usage-display'] {
+    font-size: 13px;
+    gap: 6px;
+    padding: 2px 8px;
+}
+
+#widgetbar .wg[data-plugin='usage-display'] .wg-ico {
+    width: 15px;
+    height: 15px;
+}
+
+#widgetbar .wg[data-plugin='usage-display'] .wg-ico svg.ico {
+    width: 14px;
+    height: 14px;
+}
+
+#widgetbar .wg[data-plugin='usage-display'] .wg-ring {
+    width: 15px;
+    height: 15px;
+}
+
+#widgetbar .wg[data-plugin='usage-display'] .wg-bar {
+    width: 46px;
+    height: 6px;
+}
+
+#widgetbar .wg[data-plugin='usage-display'] .wg-v {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.wgc[data-widget='usage-display/codex'],
+.wgc[data-widget='usage-display/gemini'],
+.wgc[data-widget='usage-display/openrouter'] {
+    width: 390px;
+    max-width: 440px;
+    font-size: 13px;
+}
+
+.wgc[data-widget='usage-display/codex'] .wgc-head,
+.wgc[data-widget='usage-display/gemini'] .wgc-head,
+.wgc[data-widget='usage-display/openrouter'] .wgc-head {
+    padding: 10px 14px;
+}
+
+.wgc[data-widget='usage-display/codex'] .wgc-title,
+.wgc[data-widget='usage-display/gemini'] .wgc-title,
+.wgc[data-widget='usage-display/openrouter'] .wgc-title {
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.wgc[data-widget='usage-display/codex'] .wgc-plugin-rows,
+.wgc[data-widget='usage-display/gemini'] .wgc-plugin-rows,
+.wgc[data-widget='usage-display/openrouter'] .wgc-plugin-rows {
+    padding: 10px 14px 12px 14px;
+    gap: 8px;
+}
+
+.wgc[data-widget='usage-display/codex'] .wgc-plugin-row,
+.wgc[data-widget='usage-display/gemini'] .wgc-plugin-row,
+.wgc[data-widget='usage-display/openrouter'] .wgc-plugin-row {
+    min-height: 26px;
+    gap: 12px;
+    align-items: center;
+}
+
+.wgc[data-widget='usage-display/codex'] .wgc-k,
+.wgc[data-widget='usage-display/gemini'] .wgc-k,
+.wgc[data-widget='usage-display/openrouter'] .wgc-k {
+    min-width: 64px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--t2);
+}
+
+.wgc[data-widget='usage-display/codex'] .wgc-btn,
+.wgc[data-widget='usage-display/gemini'] .wgc-btn,
+.wgc[data-widget='usage-display/openrouter'] .wgc-btn {
+    font-size: 12px;
+    padding: 3px 9px;
+}

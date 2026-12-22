@@ -1,0 +1,6 @@
+schema = 1
+id = "git-tab"
+name = "Git tab"
+version = "1.0.0"
+description = "Opens the focused pane's repository git graph in a new tab."
+window = "window.luau"
