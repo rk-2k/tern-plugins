@@ -1,0 +1,3 @@
+[submodule "tern-projects"]
+	path = tern-projects
+	url = git@github.com:rk-2k/tern-projects.git
