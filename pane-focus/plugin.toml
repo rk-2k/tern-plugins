@@ -1,0 +1,6 @@
+schema = 1
+id = "pane-focus"
+name = "Pane focus"
+version = "1.0.0"
+description = "Colored border around the focused pane, with preset and custom color picker."
+window = "window.luau"
