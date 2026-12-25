@@ -73,7 +73,7 @@ local CSS = [[
     --pane-focus-color: %s;
 }
 
-.tn-pane.on:not(.pip, .glimpse)::after {
+.tn-pane.on:not(.pip, .glimpse, .web)::after {
     content: "";
     position: absolute;
     inset: var(--tn-card-in, 0px);
@@ -83,20 +83,52 @@ local CSS = [[
     border-radius: 0;
 }
 
-.tn-pane.on.edge-t.edge-l::after {
+.tn-pane.on:not(.web).edge-t.edge-l::after {
     border-top-left-radius: var(--tn-card-r);
 }
 
-.tn-pane.on.edge-t.edge-r::after {
+.tn-pane.on:not(.web).edge-t.edge-r::after {
     border-top-right-radius: var(--tn-card-r);
 }
 
-.tn-pane.on.foot.edge-r::after {
+.tn-pane.on:not(.web).foot.edge-r::after {
     border-bottom-right-radius: var(--tn-card-br, var(--tn-card-r));
 }
 
-.tn-pane.on.foot.edge-l::after {
+.tn-pane.on:not(.web).foot.edge-l::after {
     border-bottom-left-radius: var(--tn-card-bl, var(--tn-card-r));
+}
+
+.tn-pane.web:not(.pip, .glimpse) > .tn-head {
+    border-top: 2px solid transparent;
+    border-left: 2px solid transparent;
+    border-right: 2px solid transparent;
+}
+
+.tn-pane.web:not(.pip, .glimpse) > .tn-body {
+    border-left: 2px solid transparent;
+    border-right: 2px solid transparent;
+    border-bottom: 2px solid transparent;
+}
+
+.tn-pane.web:not(.pip, .glimpse, .headed) > .tn-body {
+    border-top: 2px solid transparent;
+}
+
+.tn-pane.web.on:not(.pip, .glimpse) > .tn-head {
+    border-top-color: var(--pane-focus-color);
+    border-left-color: var(--pane-focus-color);
+    border-right-color: var(--pane-focus-color);
+}
+
+.tn-pane.web.on:not(.pip, .glimpse) > .tn-body {
+    border-left-color: var(--pane-focus-color);
+    border-right-color: var(--pane-focus-color);
+    border-bottom-color: var(--pane-focus-color);
+}
+
+.tn-pane.web.on:not(.pip, .glimpse, .headed) > .tn-body {
+    border-top-color: var(--pane-focus-color);
 }
 
 #widgetbar .wg[data-widget='pane-focus/color'] .wg-ico {
