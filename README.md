@@ -1,39 +1,61 @@
-# Tern Plugins
+# tern-plugins
 
-Personal collection of Luau plugins for [Tern](https://docs.stencil.so/tern).
+Luau plugins for [Tern](https://docs.stencil.so/tern).
 
-## Plugins
+## Blocks and Workspaces
 
-| Plugin | Description |
-| --- | --- |
-| [file-split](file-split/plugin.toml) | Opens single-clicked files from the Files pane in a split. |
-| [git-tab](git-tab/plugin.toml) | Opens the focused pane's repository git graph in a new tab. |
-| [open-editor](open-editor/plugin.toml) | Opens the focused pane's directory in Zed. |
-| [pane-focus](pane-focus/plugin.toml) | Colored border around the focused pane, with preset and custom color picker. |
-| [safe-ctrl-w](safe-ctrl-w/plugin.toml) | Prevents `Ctrl+W` from closing the window while preserving terminal input. |
-| [sidebar-style](sidebar-style/plugin.toml) | Sidebar layout and Git-status colors for explorer names and icons. |
-| [tab-cwd](tab-cwd/plugin.toml) | Titles each tab with its directory name unless the tab was renamed. |
-| [task-manager](task-manager/plugin.toml) | Toggles a native floating task manager in the current tab. |
-| [tern-projects](tern-projects/README.md) | Curated multi-folder projects, pinned chats, and history search (git submodule). |
-| [usage-display](usage-display/README.md) | Unified ChatGPT Plus/Codex, Google AI Pro/Antigravity, and OpenRouter usage, limits, and credits. |
+### [usage-display](usage-display/README.md)
 
-## Usage Display preview
+Tracks remaining quota and spend for ChatGPT Plus/Codex, Google AI Pro/Antigravity, and OpenRouter in a dedicated block and footer widgets (`usage-display/usage`, `usage-display/codex`, `usage-display/gemini`, `usage-display/openrouter`).
 
-![Usage Display block in dark theme](usage-display/screenshots/usage-block-dark.png)
+![usage-display block in dark theme](usage-display/screenshots/usage-block-dark.png)
 
-See [usage-display/README.md](usage-display/README.md) for light theme, footer widget cards, and setup.
+### [tern-projects](tern-projects/README.md)
 
-## Installation
+Multi-folder project workspaces, pinned chats, and session history search across Codex, Claude Code, OMP, Pi, OpenCode, and Cursor. Tracked here as a submodule from [rk-2k/tern-projects](https://github.com/rk-2k/tern-projects).
 
-Clone with submodules and link the plugins you want via the Tern CLI:
+## Chrome and Styling
+
+| Plugin | Behavior | Widget / Binding |
+| --- | --- | --- |
+| [pane-focus](pane-focus/) | Draws a 2 px border around the focused pane with a preset and HSL color picker. | Widget `pane-focus/color` |
+| [sidebar-style](sidebar-style/) | Sets sidebar and horizontal tab widths and colors Git-dirty rows in the Files tree across themes. | Automatic |
+| [tab-cwd](tab-cwd/) | Names each tab after its current directory unless manually renamed. | Automatic |
+
+## Workflow and Commands
+
+| Plugin | Behavior | Action ID |
+| --- | --- | --- |
+| [file-split](file-split/) | Opens single-clicked Files pane entries in a split instead of a glimpse card. | Automatic |
+| [git-tab](git-tab/) | Opens the focused repo's Git graph in a new tab instead of a split. | `plugin.git-tab.open` |
+| [open-editor](open-editor/) | Opens the focused pane's directory in Zed on Linux and Windows. | `plugin.open-editor.zed` |
+| [task-manager](task-manager/) | Toggles a floating task-manager block in the current tab. | `plugin.task-manager.toggle` |
+| [safe-ctrl-w](safe-ctrl-w/) | Stops `Ctrl+W` from closing the window in editors while keeping `^W` word-delete in terminals. | `plugin.safe-ctrl-w.guard` |
+
+## Install
+
+Install a plugin directly from GitHub:
+
+```sh
+tern plugin install github.com/rk-2k/tern-plugins/<plugin>
+```
+
+For `tern-projects` (submodule), install from its own repo:
+
+```sh
+tern plugin install github.com/rk-2k/tern-projects
+```
+
+To edit plugins locally, clone with submodules and live-link them:
 
 ```sh
 git clone --recurse-submodules https://github.com/rk-2k/tern-plugins.git
-tern plugin link ./tern-plugins/usage-display
+tern plugin link ./tern-plugins/<plugin>
 ```
 
-To unlink a plugin later:
+Remove an installed copy or unlink a local checkout:
 
 ```sh
-tern plugin unlink usage-display
+tern plugin remove <id>
+tern plugin unlink <id>
 ```
