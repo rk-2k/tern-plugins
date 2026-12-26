@@ -12,7 +12,7 @@ Tracks remaining quota and spend for ChatGPT Plus/Codex, Google AI Pro/Antigravi
 
 ### [tern-projects](tern-projects/README.md)
 
-Multi-folder project workspaces, pinned chats, and session history search across Codex, Claude Code, OMP, Pi, OpenCode, and Cursor. Tracked here as a submodule from [rk-2k/tern-projects](https://github.com/rk-2k/tern-projects).
+Multi-folder project workspaces, pinned chats, and session history search across Codex, Claude Code, OMP, Pi, OpenCode, and Cursor. Tracked here as a submodule of the fork [rk-2k/tern-projects](https://github.com/rk-2k/tern-projects) (upstream: [thegeneralist01/tern-projects](https://github.com/thegeneralist01/tern-projects)).
 
 ## Chrome and Styling
 
@@ -40,10 +40,10 @@ Install a plugin directly from GitHub:
 tern plugin install github.com/rk-2k/tern-plugins/<plugin>
 ```
 
-For `tern-projects` (submodule), install from its own repo:
+For `tern-projects` (submodule), install upstream or the fork directly:
 
 ```sh
-tern plugin install github.com/rk-2k/tern-projects
+tern plugin install github.com/thegeneralist01/tern-projects
 ```
 
 To edit plugins locally, clone with submodules and live-link them:
