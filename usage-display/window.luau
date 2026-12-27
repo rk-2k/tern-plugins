@@ -15,6 +15,7 @@ local ANALYTICS_URL = "https://openrouter.ai/api/v1/analytics/query"
 local CREDITS_URL = "https://openrouter.ai/api/v1/credits"
 local STALE_MS = 5 * 60 * 1000
 local TICK_MS = 1000
+local DOUBLE_CLICK_MS = 280
 local CLOCK_REFRESH_MS = 60 * 1000
 local RESET_REQ_MAX_AGE_MS = 30 * 1000
 local OMP_TIMEOUT_MS = 25000
@@ -2123,7 +2124,7 @@ local function render_codex_widget(_pane)
     return {
         text = text,
         tone = tone,
-        command = "plugin.usage-display.open",
+        command = "plugin.usage-display.widget-click",
         value = c.min,
         card = c.card,
     }
@@ -2143,7 +2144,7 @@ local function render_gemini_widget(_pane)
     return {
         text = text,
         tone = tone,
-        command = "plugin.usage-display.open",
+        command = "plugin.usage-display.widget-click",
         value = g.min,
         card = g.card,
     }
@@ -2163,29 +2164,169 @@ local function render_openrouter_widget(_pane)
     return {
         text = text,
         tone = tone,
-        command = "plugin.usage-display.open",
+        command = "plugin.usage-display.widget-click",
         value = o.fraction,
         card = o.card,
     }
 end
 
 -- Block navigation & commands
-local function usage_pane(cx)
-    for _, pane in cx.session:panes() do
-        if pane.block == BLOCK then
-            return pane.pane
+local GLIMPSE_DISMISS_WINDOW_MS = 50
+local pending_widget_click = nil
+local active_glimpse_pane = nil
+local last_glimpse_closed_at = -1000
+
+local function cancel_pending_widget_click()
+    if pending_widget_click then
+        pending_widget_click:cancel()
+        pending_widget_click = nil
+    end
+end
+
+tern.on("pane_closed", function(ev)
+    if ev.pane ~= nil and ev.pane == active_glimpse_pane then
+        active_glimpse_pane = nil
+        last_glimpse_closed_at = tern.now()
+    end
+end)
+
+local function tree_has_pane(node, target)
+    if type(node) ~= "table" then
+        return false
+    end
+    if node.pane == target then
+        return true
+    end
+    return tree_has_pane(node[1], target) or tree_has_pane(node[2], target)
+end
+
+-- Glimpse panes appear in session:panes() without being in the tab's split tree or floats.
+local function is_glimpse_pane(cx, pane_info)
+    if pane_info.floating or pane_info.parked or pane_info.tab == nil then
+        return false
+    end
+    local layout = cx.session:layout(pane_info.tab)
+    if not layout then
+        return false
+    end
+    if tree_has_pane(layout.root, pane_info.pane) then
+        return false
+    end
+    for _, fl in layout.floats or {} do
+        if fl.pane == pane_info.pane then
+            return false
         end
+    end
+    return true
+end
+
+local function active_tab(cx)
+    local focused = cx.session:focused()
+    if focused ~= nil then
+        return cx.session:tab_of(focused)
     end
     return nil
 end
 
-local function open_block(cx)
-    local pane = usage_pane(cx)
-    if pane then
-        cx.layout:focus(pane)
+local function find_usage_panes(cx)
+    local current_tab = active_tab(cx)
+    local split_any = nil
+    local split_current = nil
+    local glimpse_any = nil
+    local glimpse_current = nil
+
+    for _, pane in cx.session:panes() do
+        if pane.block == BLOCK then
+            if is_glimpse_pane(cx, pane) then
+                if current_tab ~= nil and pane.tab == current_tab then
+                    glimpse_current = pane.pane
+                elseif glimpse_any == nil then
+                    glimpse_any = pane.pane
+                end
+            else
+                if current_tab ~= nil and pane.tab == current_tab then
+                    split_current = pane.pane
+                elseif split_any == nil then
+                    split_any = pane.pane
+                end
+            end
+        end
+    end
+
+    return split_current or split_any, glimpse_current, glimpse_any
+end
+
+local function ensure_fresh_snapshot()
+    local stored = load_snapshot()
+    current_snapshot = stored
+    local updated = tonumber(stored.updated_at) or 0
+    local age = epoch_now_ms() - updated
+    if updated == 0 or age < 0 or age > STALE_MS then
+        refresh_all()
+    else
+        refresh_chrome()
+    end
+end
+
+local function open_split(cx)
+    local split_pane, glimpse_current, glimpse_any = find_usage_panes(cx)
+    if glimpse_current then
+        cx.layout:close(glimpse_current)
+    end
+    if glimpse_any then
+        cx.layout:close(glimpse_any)
+    end
+    active_glimpse_pane = nil
+    if split_pane then
+        cx.layout:focus(split_pane)
     else
         cx:new_block(BLOCK, nil, "beside")
     end
+    ensure_fresh_snapshot()
+end
+
+local function toggle_popup(cx)
+    local _, glimpse_current, glimpse_any = find_usage_panes(cx)
+    if glimpse_current then
+        cx.layout:close(glimpse_current)
+        active_glimpse_pane = nil
+        return
+    end
+    if glimpse_any then
+        cx.layout:close(glimpse_any)
+    end
+    active_glimpse_pane = cx:new_block(BLOCK, nil, "glimpse")
+    ensure_fresh_snapshot()
+end
+
+local function handle_widget_click(cx)
+    if pending_widget_click then
+        cancel_pending_widget_click()
+        open_split(cx)
+        return
+    end
+    -- Clicking the widget bar while a glimpse is open dismisses the glimpse around the same
+    -- click (pane_closed may arrive just before or on the next frame after this handler);
+    -- treat a single click as a clean toggle while still letting a fast second click open a split.
+    local click_at = tern.now()
+    local _, glimpse_at_click = find_usage_panes(cx)
+    pending_widget_click = tern.timer(DOUBLE_CLICK_MS, function(timer_cx)
+        pending_widget_click = nil
+        if unloaded or not timer_cx then
+            return
+        end
+        local dismissed_by_this_click = glimpse_at_click ~= nil
+            or math.abs(last_glimpse_closed_at - click_at) <= GLIMPSE_DISMISS_WINDOW_MS
+        if dismissed_by_this_click then
+            local _, still_open = find_usage_panes(timer_cx)
+            if still_open then
+                timer_cx.layout:close(still_open)
+                active_glimpse_pane = nil
+            end
+            return
+        end
+        toggle_popup(timer_cx)
+    end)
 end
 
 tern.chrome.widget("codex", {
@@ -2223,7 +2364,7 @@ tern.on("widget_action", function(ev, cx)
         return true
     end
     if ev.act == "open" and cx then
-        open_block(cx)
+        open_split(cx)
         return true
     end
     return false
@@ -2235,16 +2376,30 @@ tern.command({
     icon = "chart",
     group = "Usage Display",
     run = function(cx)
-        open_block(cx)
-        local stored = load_snapshot()
-        current_snapshot = stored
-        local updated = tonumber(stored.updated_at) or 0
-        local age = epoch_now_ms() - updated
-        if updated == 0 or age < 0 or age > STALE_MS then
-            refresh_all()
-        else
-            refresh_chrome()
-        end
+        open_split(cx)
+    end,
+})
+
+tern.command({
+    id = "popup",
+    title = "Usage display popup",
+    icon = "chart",
+    group = "Usage Display",
+    run = function(cx)
+        toggle_popup(cx)
+    end,
+})
+
+tern.command({
+    id = "widget-click",
+    title = "Usage display widget click",
+    icon = "chart",
+    group = "Usage Display",
+    available = function()
+        return false
+    end,
+    run = function(cx)
+        handle_widget_click(cx)
     end,
 })
 
@@ -2289,6 +2444,7 @@ tern.command({
 
 tern.on("unload", function()
     unloaded = true
+    cancel_pending_widget_click()
     stop_codex_child(active_codex_child)
     stop_codex_child(active_codex_reset_child)
     pcall(tern.css, "usage-display-card", "")
