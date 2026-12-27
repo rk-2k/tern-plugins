@@ -2171,7 +2171,9 @@ local function render_openrouter_widget(_pane)
 end
 
 -- Block navigation & commands
-local GLIMPSE_DISMISS_WINDOW_MS = 50
+-- A glimpse closes on the press of a click outside it; the widget's click action runs on
+-- release, so allow the time a press can last before considering the close part of the click.
+local GLIMPSE_DISMISS_CLICK_MS = 500
 local pending_widget_click = nil
 local active_glimpse_pane = nil
 local last_glimpse_closed_at = -1000
@@ -2270,13 +2272,14 @@ end
 
 local function open_split(cx)
     local split_pane, glimpse_current, glimpse_any = find_usage_panes(cx)
+    active_glimpse_pane = nil
+    last_glimpse_closed_at = -1000
     if glimpse_current then
         cx.layout:close(glimpse_current)
     end
     if glimpse_any then
         cx.layout:close(glimpse_any)
     end
-    active_glimpse_pane = nil
     if split_pane then
         cx.layout:focus(split_pane)
     else
@@ -2287,9 +2290,10 @@ end
 
 local function toggle_popup(cx)
     local _, glimpse_current, glimpse_any = find_usage_panes(cx)
+    active_glimpse_pane = nil
+    last_glimpse_closed_at = -1000
     if glimpse_current then
         cx.layout:close(glimpse_current)
-        active_glimpse_pane = nil
         return
     end
     if glimpse_any then
@@ -2309,19 +2313,36 @@ local function handle_widget_click(cx)
     -- click (pane_closed may arrive just before or on the next frame after this handler);
     -- treat a single click as a clean toggle while still letting a fast second click open a split.
     local click_at = tern.now()
+    local tracked_glimpse = active_glimpse_pane
     local _, glimpse_at_click = find_usage_panes(cx)
+    local dismissed_by_this_click = glimpse_at_click ~= nil
+        or tracked_glimpse ~= nil
+        or math.abs(last_glimpse_closed_at - click_at) <= GLIMPSE_DISMISS_CLICK_MS
+    if dismissed_by_this_click then
+        last_glimpse_closed_at = -1000
+    end
     pending_widget_click = tern.timer(DOUBLE_CLICK_MS, function(timer_cx)
         pending_widget_click = nil
         if unloaded or not timer_cx then
             return
         end
-        local dismissed_by_this_click = glimpse_at_click ~= nil
-            or math.abs(last_glimpse_closed_at - click_at) <= GLIMPSE_DISMISS_WINDOW_MS
         if dismissed_by_this_click then
+            last_glimpse_closed_at = -1000
             local _, still_open = find_usage_panes(timer_cx)
-            if still_open then
-                timer_cx.layout:close(still_open)
-                active_glimpse_pane = nil
+            local target = still_open
+            if target == nil and tracked_glimpse ~= nil then
+                for _, pane in timer_cx.session:panes() do
+                    if pane.pane == tracked_glimpse and pane.block == BLOCK then
+                        target = tracked_glimpse
+                        break
+                    end
+                end
+            end
+            if target then
+                if active_glimpse_pane == target then
+                    active_glimpse_pane = nil
+                end
+                timer_cx.layout:close(target)
             end
             return
         end
